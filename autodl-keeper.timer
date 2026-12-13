@@ -1,0 +1,8 @@
+[Unit]
+Description=AutoDL retention every 6 hours
+[Timer]
+OnCalendar=*-*-* 00,06,12,18:15:00 Asia/Shanghai
+Persistent=true
+RandomizedDelaySec=120
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,13 @@
+[Unit]
+Description=AutoDL container retention check
+After=network-online.target autodl-session.service
+Wants=network-online.target autodl-session.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/autodl-keeper
+ExecStart=%h/autodl-keeper/venv/bin/python -u request.py run
+TimeoutStartSec=50min
+UMask=0077
+NoNewPrivileges=true
+Environment=PYTHONDONTWRITEBYTECODE=1

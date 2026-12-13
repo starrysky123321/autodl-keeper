@@ -1,0 +1,3 @@
+account = "YOUR_AUTODL_DISPLAY_NAME"
+# 仅在核对只读结果、计费条件及平台规则后开启
+enable_power_actions = false

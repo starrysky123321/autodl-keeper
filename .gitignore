@@ -1,0 +1,9 @@
+*
+!/*.py
+!/*.timer
+!/*.service
+!/.gitignore
+!/config.example.toml
+!/requirements.txt
+!/README.md
+!/LICENSE

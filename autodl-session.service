@@ -1,0 +1,17 @@
+[Unit]
+Description=AutoDL persistent browser
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+WorkingDirectory=%h/autodl-keeper
+ExecStart=%h/autodl-keeper/venv/bin/python -u keeper.py serve
+Restart=always
+RestartSec=45s
+KillMode=mixed
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+Environment=PYTHONDONTWRITEBYTECODE=1
+[Install]
+WantedBy=default.target
