@@ -4,11 +4,12 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 source = Path(sys.argv[1] if len(sys.argv) > 1 else "keeper.py").resolve()
-code = source.read_text(encoding="utf-8-sig").split("with sync_playwright()")[0]
+code = source.read_text(encoding="utf-8-sig")
 with tempfile.TemporaryDirectory() as box:
     prev = os.getcwd()
-    d = {"__file__": str(Path(box) / "keeper.py")}
+    d = {"__name__": "test", "__file__": str(Path(box) / "keeper.py")}
     exec(code, d)
+    d["lock"] = d["acquire_lock"]()
     p = d["p"] = Mock()
     d["button"] = Mock()
     d["scan"] = Mock()

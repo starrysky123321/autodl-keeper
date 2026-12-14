@@ -1,0 +1,12 @@
+[Unit]
+Description=Keeper private members
+After=network.target
+[Service]
+EnvironmentFile=%h/autodl-keeper/web/site.env
+WorkingDirectory=%h/autodl-keeper/web
+UMask=0077
+ExecStart=%h/autodl-keeper/venv/bin/python -B portal.py
+NoNewPrivileges=yes
+Restart=on-failure
+[Install]
+WantedBy=default.target

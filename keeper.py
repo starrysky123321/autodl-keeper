@@ -4,10 +4,17 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 from policy import ID_PATTERN, remaining, eligible, DAY
 
-os.chdir(Path(__file__).parent)
-os.umask(0o077)
-lock = open("lock", "a")
-fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+inventory = None
+
+
+def acquire_lock():
+    os.chdir(Path(__file__).resolve().parent)
+    os.umask(0o077)
+    lock = open("lock", "a")
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    return lock
+
+
 url = "https://www.autodl.com/console/instance/list"
 
 
@@ -86,7 +93,17 @@ def pages():
 def home():
     p.goto(url, wait_until="domcontentloaded", timeout=45000)
     try:
-        p.get_by_text(account(), exact=True).first.wait_for(timeout=20000)
+        match = p.get_by_text(account(), exact=True).filter(visible=True)
+        match.first.wait_for(timeout=20000)
+        if inventory:
+            box = match.first.bounding_box()
+            check(
+                match.count() == 1
+                and box
+                and box["x"] > p.viewport_size["width"] * 0.60
+                and box["y"] < 195,
+                "account header mismatch",
+            )
     except Exception:
         if needs_login(p.url, p.locator("body").inner_text()):
             raise LoginRequired("AutoDL login required") from None
@@ -100,6 +117,8 @@ def scan(target=None):
     if target:
         for group in pages():
             if target in group:
+                if inventory:
+                    inventory.sync({target: group[target]}, False)
                 health[target] = issue(group[target])
                 return [target] if eligible(group[target]) else []
         health.pop(target, None)
@@ -107,6 +126,8 @@ def scan(target=None):
     rows = {}
     for group in pages():
         rows.update(group)
+    if inventory:
+        inventory.sync(rows)
     busy = any("无卡模式" in s and "已关机" not in s for s in rows.values())
     health.clear()
     for k, s in rows.items():
@@ -131,6 +152,8 @@ def save(k, stage):
     tmp = Path("pending.tmp")
     tmp.write_text(json.dumps(dict(k=k, stage=stage, ts=time.time())))
     tmp.replace(pending)
+    if inventory and stage == "verified":
+        inventory.verified(k)
 
 
 def wait_for(k, fn, seconds):
@@ -157,6 +180,8 @@ def start(k):
         "无GPU卡" in dialog and "配置费用:￥0.10/时，最低消费￥0.01" in dialog and eligible(state(k)),
         "terms changed",
     )
+    if inventory:
+        check(enabled(), "permission revoked")
     save(k, "requested")
     yes()
     print(k, "requested")
@@ -204,6 +229,8 @@ def initial_scan():
         try:
             return scan()
         except Exception as exc:
+            if inventory:
+                raise
             print("preflight", type(exc).__name__)
             if delay == 120:
                 raise
@@ -234,6 +261,8 @@ def main(mode):
                 raise RuntimeError("manual review required " + k)
     started = time.monotonic()
     for k in due:
+        if not enabled():
+            break
         if time.monotonic() - started > 2100:
             break
         if k not in scan():
@@ -343,22 +372,24 @@ def serve():
                     pass
 
 
-with sync_playwright() as pw:
-    c = pw.chromium.launch_persistent_context(
-        "profile",
-        headless=True,
-        viewport={"width": 1800, "height": 1150},
-        locale="zh-CN",
-        timezone_id="Asia/Shanghai",
-    )
-    p = c.pages[0]
-    p.set_default_timeout(5000)
-    try:
-        if len(sys.argv) == 1:
-            sys.exit(0 if execute("check") == b"OK" else 1)
-        if sys.argv[1] == "serve":
-            serve()
-        else:
-            sys.exit(0 if execute(sys.argv[1]) == b"OK" else 1)
-    finally:
-        c.close()
+if __name__ == "__main__":
+    lock = acquire_lock()
+    with sync_playwright() as pw:
+        c = pw.chromium.launch_persistent_context(
+            "profile",
+            headless=True,
+            viewport={"width": 1800, "height": 1150},
+            locale="zh-CN",
+            timezone_id="Asia/Shanghai",
+        )
+        p = c.pages[0]
+        p.set_default_timeout(5000)
+        try:
+            if len(sys.argv) == 1:
+                sys.exit(0 if execute("check") == b"OK" else 1)
+            if sys.argv[1] == "serve":
+                serve()
+            else:
+                sys.exit(0 if execute(sys.argv[1]) == b"OK" else 1)
+        finally:
+            c.close()

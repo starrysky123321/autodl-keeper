@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="zh-CN"
+  ><meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>登录 · AutoDL Keeper</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: #f4f7fc;
+      font:
+        14px/1.5 "Segoe UI",
+        "Microsoft YaHei",
+        "Noto Sans CJK SC",
+        sans-serif;
+      color: #152643;
+      padding: 28px;
+    }
+    main {
+      width: min(100%, 1000px);
+      display: grid;
+      grid-template-columns: 51% 49%;
+      background: white;
+      box-shadow:
+        0 24px 70px #1a418b0e,
+        0 4px 12px #163d8005;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 1px solid #e2eaf6;
+    }
+    aside {
+      background: linear-gradient(148deg, #eff6ff, #e3eeff 48%, #d5e6ff);
+      padding: 38px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font:
+        bold 21px "Segoe UI",
+        Arial,
+        sans-serif;
+      letter-spacing: -0.8px;
+      align-self: start;
+      margin-left: 38px;
+    }
+    .brand svg {
+      width: 34px;
+      height: 35px;
+    }
+    .art {
+      height: auto;
+      width: 89%;
+      margin: -12px 0 -18px;
+    }
+    .caption {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      color: #23467e;
+      text-align: center;
+    }
+    .caption small {
+      display: block;
+      font-size: 13px;
+      font-weight: 400;
+      color: #53709c;
+      margin-top: 7px;
+    }
+    section {
+      padding: 72px 14%;
+      align-self: center;
+    }
+    h1 {
+      font-size: 30px;
+      letter-spacing: -0.8px;
+      margin: 0 0 6px;
+    }
+    p {
+      margin: 0;
+      color: #748197;
+    }
+    form {
+      margin-top: 34px;
+    }
+    label {
+      display: block;
+      color: #283c59;
+      font-weight: 500;
+      margin: 21px 0 8px;
+    }
+    .field {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid #d8dfeb;
+      padding: 0 14px;
+      border-radius: 10px;
+      color: #8796ad;
+      height: 49px;
+    }
+    .field:focus-within {
+      color: #365ef7;
+      border-color: #5279ff;
+      box-shadow: 0 0 0 3px #edf2ff;
+    }
+    svg {
+      width: 19px;
+      height: 19px;
+      flex: none;
+    }
+    input,
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    input {
+      color: #192b46;
+      min-width: 0;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+    input::placeholder {
+      color: #99a6ba;
+    }
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    #toggle {
+      padding: 10px;
+      margin-right: -10px;
+    }
+    #toggle:hover {
+      color: #365ef7;
+    }
+    #go {
+      width: 100%;
+      height: 49px;
+      background: #365ff5;
+      border-radius: 10px;
+      color: white;
+      font-weight: 600;
+      gap: 9px;
+      box-shadow: 0 5px 10px #3666ff26;
+      font-size: 15px;
+    }
+    #go:hover {
+      background: #244edc;
+    }
+    #go:disabled {
+      opacity: 0.7;
+    }
+    #err {
+      min-height: 34px;
+      color: #c32e49;
+      font-size: 13px;
+      padding: 6px 0;
+    }
+    .hint {
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 23px;
+      color: #78869d;
+    }
+    .hint svg {
+      width: 15px;
+      height: 15px;
+    }
+    @media (max-width: 850px) {
+      section {
+        padding: 54px 10%;
+      }
+      .caption {
+        font-size: 16px;
+      }
+      .brand {
+        margin-left: 24px;
+      }
+      .caption small {
+        font-size: 12px;
+      }
+    }
+    @media (max-width: 690px) {
+      body {
+        padding: 18px;
+      }
+      main {
+        max-width: 436px;
+        display: block;
+        border-radius: 20px;
+      }
+      aside {
+        height: 105px;
+        flex-direction: row;
+        overflow: hidden;
+        padding: 0;
+      }
+      .art {
+        width: 148px;
+        position: absolute;
+        right: -10px;
+        top: 0;
+        margin: -10px 0;
+      }
+      .brand {
+        align-self: center;
+        font-size: 18px;
+        gap: 6px;
+      }
+      .brand svg {
+        width: 27px;
+      }
+      .caption {
+        display: none;
+      }
+      section {
+        padding: 30px 25px;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      form {
+        margin-top: 25px;
+      }
+      .field input {
+        font-size: 16px;
+      }
+      .hint {
+        margin-top: 18px;
+      }
+    }
+    @media (max-width: 390px) {
+      .art {
+        width: 115px;
+        margin: 0;
+      }
+      .brand {
+        margin-left: 17px;
+        font-size: 17px;
+      }
+      aside {
+        height: 95px;
+      }
+    }
+    #switch {
+      margin: 18px auto 0;
+      color: #315cde;
+      font-size: 14px;
+    }
+    #join[hidden] {
+      display: none;
+    }
+    section:has(#join:not([hidden])) {
+      padding-block: 35px;
+    }
+    #terms {
+      font-size: 12px;
+      margin-top: 12px;
+      line-height: 1.7;
+      color: #65799a;
+    }
+    #join label {
+      margin-top: 14px;
+    }
+  </style>
+  <main
+    ><aside
+      ><div class="brand"
+        ><svg viewBox="0 0 36 36">
+          <path d="m2 22 16 8 16-8v6l-16 8-16-8Z" fill="#204cd7" />
+          <path d="m2 13 16 8 16-8v6l-16 8-16-8Z" fill="#4674fa" />
+          <path d="M2 10 18 2l16 8-16 8Z" fill="#719cff" /></svg
+        >AutoDL Keeper</div
+      >
+      <svg viewBox="0 0 500 440" aria-hidden="true" class="art">
+        <defs>
+          <linearGradient id="top" x2=".9" y2="1">
+            <stop stop-color="#fff" />
+            <stop offset="1" stop-color="#b9d5ff" />
+          </linearGradient>
+          <linearGradient id="front" x2="1" y2=".3">
+            <stop stop-color="#95bfff" />
+            <stop offset=".49" stop-color="#588bff" />
+            <stop offset=".54" stop-color="#336afa" />
+            <stop offset="1" stop-color="#2451e1" />
+          </linearGradient>
+          <linearGradient id="dark" x2=".8" y2="1">
+            <stop stop-color="#82afff" />
+            <stop offset="1" stop-color="#2455ee" />
+          </linearGradient>
+          <linearGradient id="glass" x2="1" y2="1">
+            <stop stop-color="white" />
+            <stop offset="1" stop-color="#e1eeff" />
+          </linearGradient>
+          <filter id="shadow" x="-50%" y="-60%" width="200%" height="250%">
+            <feGaussianBlur stdDeviation="14" />
+          </filter>
+          <pattern
+            id="grid"
+            width="76"
+            height="38"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M0 0 76 38M76 0 0 38"
+              fill="none"
+              stroke="#90b5ff"
+              stroke-width=".7"
+            />
+          </pattern>
+          <radialGradient id="fade">
+            <stop stop-color="white" />
+            <stop offset="1" stop-color="white" stop-opacity="0" />
+          </radialGradient>
+          <mask id="m">
+            <ellipse cx="250" cy="251" rx="302" ry="222" fill="url(#fade)" />
+          </mask>
+          <g id="slab">
+            <path
+              d="M104 151v32q0 10 14 17l115 58q17 8 34 0l115-58q14-7 14-17v-32Z"
+              fill="url(#front)"
+            />
+            <path
+              d="M118 139 233 81q17-8 34 0l115 58q28 13 0 26l-115 58q-17 8-34 0l-115-58q-28-13 0-26Z"
+              fill="url(#top)"
+              stroke="#fff"
+              stroke-width="2"
+            />
+            <path
+              d="M120 182l62 31"
+              stroke="#285de1"
+              stroke-width="6"
+              stroke-linecap="round"
+            />
+            <path
+              d="M303 222l23-11"
+              stroke="#94ddff"
+              stroke-width="5"
+              stroke-linecap="round"
+            />
+            <g fill="#e2faff" transform="skewY(-26.565)">
+              <circle cx="360" cy="374" r="3" />
+              <circle cx="373" cy="374" r="3" />
+            </g>
+          </g>
+        </defs>
+        <rect
+          width="500"
+          height="440"
+          mask="url(#m)"
+          fill="url(#grid)"
+          opacity=".84"
+        />
+        <g stroke="#8eb6ff" fill="none" stroke-width="1.5">
+          <path
+            d="m39 213 98 49-67 34M331 168l116-58M161 144 80 104M166 327l-68 34"
+          />
+          <path d="m95 268 151 77 164-82" stroke-dasharray="4 5" />
+        </g>
+        <g stroke="white" fill="#7aa5ff" stroke-width="2">
+          <circle cx="39" cy="213" r="5" />
+          <circle cx="70" cy="296" r="5" />
+          <circle cx="447" cy="110" r="5" />
+          <circle cx="80" cy="104" r="5" />
+          <circle cx="98" cy="361" r="5" />
+        </g>
+        <ellipse
+          cx="252"
+          cy="324"
+          rx="133"
+          ry="42"
+          fill="#346af5"
+          opacity=".29"
+          filter="url(#shadow)"
+        />
+        <use href="#slab" y="100" />
+        <use href="#slab" y="49" />
+        <use href="#slab" y="-2" />
+        <path
+          d="M126 150 250 88l124 62-124 62Z"
+          fill="none"
+          stroke="#a3c5ff"
+          stroke-dasharray="4 4"
+        />
+        <g transform="translate(250 150) scale(1 .53)" fill="url(#dark)">
+          <path d="m-53 15 53 29 53-29v13L0 57l-53-29Z" />
+          <path d="m-53-8 53 29 53-29V5L0 34-53 5Z" />
+          <path d="M-53-18 0-48l53 30L0 11Z" />
+        </g>
+        <circle
+          cx="367"
+          cy="300"
+          r="63"
+          fill="#1842bb"
+          opacity=".26"
+          filter="url(#shadow)"
+        />
+        <circle cx="368" cy="284" r="65" fill="#a2c6ff" />
+        <circle
+          cx="364"
+          cy="280"
+          r="64"
+          fill="url(#glass)"
+          stroke="white"
+          stroke-width="3"
+        />
+        <circle
+          cx="364"
+          cy="280"
+          r="51"
+          fill="white"
+          stroke="#ccdeff"
+          stroke-width="2"
+        />
+        <path
+          d="M364 237v5m43 38h-5m-38 43v-5m-43-38h5"
+          stroke="#9ab9ff"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+        <path
+          d="M364 251v29l20 12"
+          fill="none"
+          stroke="#3462ee"
+          stroke-width="7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <circle cx="364" cy="280" r="5" fill="#315df8" />
+      </svg>
+      <div class="caption"
+        >实例自动保活<small>查看释放倒计时和每次保活记录</small></div
+      ></aside
+    >
+    <section
+      ><h1>登录管理面板</h1><p>请使用面板专用的用户名和密码</p>
+      <form action="./signin" method="post"
+        ><label for="user">用户名</label>
+        <div class="field"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+          >
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21v-2a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v2" /></svg
+          ><input
+            name="username"
+            id="user"
+            autocomplete="username"
+            placeholder="输入用户名"
+            required
+            maxlength="64"
+            autocapitalize="none"
+            spellcheck="false"
+        /></div>
+        <label for="password">密码</label
+        ><div class="field"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+          >
+            <rect x="4" y="10" width="16" height="11" rx="3" />
+            <path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4v3" /></svg
+          ><input
+            name="password"
+            type="password"
+            id="password"
+            autocomplete="current-password"
+            placeholder="输入密码"
+            required
+            maxlength="256" /><button
+            type="button"
+            id="toggle"
+            aria-label="显示密码"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            >
+              <path d="M2 12Q12-3 22 12Q12 27 2 12Z" />
+              <circle cx="12" cy="12" r="3" />
+              <path
+                id="slash"
+                d="M3 3 21 21"
+                visibility="hidden"
+              /></svg></button
+        ></div>
+        <div id="join" hidden
+          ><label for="invite">邀请码</label
+          ><div class="field"
+            ><input
+              id="invite"
+              name="invite"
+              autocomplete="off"
+              placeholder="请输入一次性邀请码"
+              disabled
+              maxlength="60" /></div
+          ><p id="terms"
+            >用户名以字母开头，可用字母、数字、下划线和短横线，长度 3–24
+            位。请设置至少 12 位的独立密码。</p
+          ></div
+        ><div id="err" role="alert"></div
+        ><button id="go"
+          ><span>登录</span
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M4 12h16m-6-6 6 6-6 6" /></svg></button></form
+      ><button id="switch">有邀请码？注册账号</button>
+      <p class="hint"
+        ><svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z" />
+          <path d="m8 12 3 3 5-6" /></svg
+        >连接已通过 HTTPS 加密</p
+      ></section
+    ></main
+  >
+  <script>
+    const el = (id) => document.getElementById(id),
+      pw = el("password"),
+      go = el("go");
+    el("toggle").onclick = () => {
+      const show = pw.type === "password";
+      pw.type = show ? "text" : "password";
+      el("slash").setAttribute("visibility", show ? "visible" : "hidden");
+      el("toggle").setAttribute("aria-label", show ? "隐藏密码" : "显示密码");
+    };
+    let joining = false;
+    el("switch").onclick = () => {
+      joining = !joining;
+      el("join").hidden = !joining;
+      el("invite").disabled = !joining;
+      el("invite").required = joining;
+      pw.autocomplete = joining ? "new-password" : "current-password";
+      pw.minLength = joining ? 12 : 1;
+      pw.value = "";
+      el("err").textContent = "";
+      el("switch").textContent = joining
+        ? "已有账号？返回登录"
+        : "有邀请码？注册账号";
+      go.firstChild.textContent = joining ? "注册并登录" : "登录";
+      document.querySelector("form").action = joining ? "./signup" : "./signin";
+      document.querySelector("h1").textContent = joining
+        ? "创建面板账号"
+        : "登录管理面板";
+      document.querySelector("section>p").textContent = joining
+        ? "注册后可绑定自己的 AutoDL 账号"
+        : "请使用面板专用的用户名和密码";
+    };
+    document.querySelector("form").onsubmit = async (e) => {
+      e.preventDefault();
+      if (go.disabled) return;
+      el("err").textContent = "";
+      go.disabled = true;
+      go.firstChild.textContent = joining ? "注册中…" : "登录中…";
+      try {
+        const r = await fetch(joining ? "./signup" : "./signin", {
+          method: "POST",
+          body: new URLSearchParams(new FormData(e.target)),
+        });
+        if (r.status === 204) {
+          pw.value = "";
+          location.replace("./");
+          return;
+        }
+        el("err").textContent =
+          r.status === 409
+            ? "邀请码无效、已用或用户名已占用"
+            : r.status === 400
+              ? "请检查用户名和密码格式"
+              : r.status === 401
+                ? "用户名或密码不正确"
+                : r.status === 429
+                  ? "尝试次数过多，请稍后再试"
+                  : "暂时无法登录，请稍后重试";
+      } catch {
+        el("err").textContent = "连接失败，请检查网络";
+      }
+      go.disabled = false;
+      go.firstChild.textContent = joining ? "注册并登录" : "登录";
+    };
+  </script></html
+>

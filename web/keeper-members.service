@@ -1,0 +1,11 @@
+[Unit]
+Description=Keeper private members
+After=network.target
+[Service]
+WorkingDirectory=%h/autodl-keeper/web
+Type=oneshot
+TimeoutStartSec=infinity
+
+UMask=0077
+ExecStart=%h/autodl-keeper/venv/bin/python -B jobs.py
+NoNewPrivileges=yes

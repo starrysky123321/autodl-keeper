@@ -2,11 +2,12 @@ import os, tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-src = Path("keeper.py").read_text().split("with sync_playwright()")[0]
+src = Path("keeper.py").read_text()
 root = Path.cwd()
 with tempfile.TemporaryDirectory() as box, sync_playwright() as pw:
-    d = {"__file__": str(Path(box) / "keeper.py")}
+    d = {"__name__": "test", "__file__": str(Path(box) / "keeper.py")}
     exec(src, d)
+    d["lock"] = d["acquire_lock"]()
     browser = pw.chromium.launch(executable_path=os.getenv("TEST_CHROMIUM"))
     page = d["p"] = browser.new_page()
     ids = ["test%06d-12345678" % n for n in range(11)]

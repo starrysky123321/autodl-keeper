@@ -7,3 +7,13 @@
 !/requirements.txt
 !/README.md
 !/LICENSE
+
+!/web/
+!/web/*.py
+!/web/*.html
+!/web/admin.js
+!/web/requirements.txt
+!/web/*.service
+!/web/*.timer
+!/web/nginx.conf
+!/web/README.md

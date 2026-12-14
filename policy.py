@@ -16,11 +16,11 @@ def remaining(text):
     )
 
 
-def eligible(text):
+def eligible(text, days=5):
     n = remaining(text)
     return (
         n is not None
-        and 0 < n <= 5 * DAY
+        and 0 < n <= days * DAY
         and all(x in text for x in ("已关机", "正常", "按量计费"))
         and not re.search("下架|故障|异常|运行中|迁移中|开机中|关机中", text)
     )
